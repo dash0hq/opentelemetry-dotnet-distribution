@@ -191,3 +191,15 @@ jobs:
             dash0-opentelemetry-dotnet-instrumentation-linux-arm64.tar.gz \
             dash0-opentelemetry-dotnet-instrumentation-linux-musl-x64.tar.gz \
             dash0-opentelemetry-dotnet-instrumentation-linux-musl-arm64.tar.gz
+
+  sync-docs:
+    name: Synchronize the docs
+    # Only after the release is published, so a sync failure never blocks it.
+    # Drafts (RC tags, manual runs) only validate the docs and publish nothing.
+    needs: [resolve-upstream, release]
+    uses: ./.github/workflows/sync-docs.yml
+    secrets: inherit
+    permissions:
+      contents: read
+    with:
+      dry-run: ${{ needs.resolve-upstream.outputs.draft == 'true' }}

@@ -1,0 +1,66 @@
+# SPDX-FileCopyrightText: Copyright 2026 Dash0 Inc.
+# SPDX-License-Identifier: Apache-2.0
+
+common:
+  - description: Strip the leading H1 heading (the frontmatter title replaces it on the website).
+    type: replace-regex
+    find: '^# [^\n]*\n'
+    replace: ""
+
+  - description: Rewrite relative cross-references between distribution docs to absolute website paths.
+    type: replace-regex
+    find: '\]\(([a-z][a-z0-9-]*(?:#[a-z0-9_-]+)?)\)'
+    replace: '](/docs/dash0/opentelemetry/distributions/dotnet/\1)'
+    required: false
+
+  - description: Mark pages as auto-generated from the source repository.
+    type: prepend
+    content: |
+      > **Note:** This page is auto-generated from the [opentelemetry-dotnet-distribution](https://github.com/dash0hq/opentelemetry-dotnet-distribution) repository.
+
+files:
+  - source: docs/overview.md
+    target: dash0/opentelemetry/distributions/dotnet/overview.md
+    title: About the Dash0 OpenTelemetry .NET Distribution
+    description: 'Overview of the Dash0 OpenTelemetry distribution for .NET: the upstream OpenTelemetry .NET automatic instrumentation built for Linux glibc and musl, with Dash0 resource attributes and defaults.'
+    tags:
+      - dotnet
+      - auto-instrumentation
+      - opentelemetry-instrumentation
+
+  - source: docs/getting-started.md
+    target: dash0/opentelemetry/distributions/dotnet/getting-started.md
+    title: Getting Started
+    description: Download the Dash0 OpenTelemetry .NET distribution, attach it to a .NET application with instrument.sh, and send your first traces, metrics, and logs.
+    tags:
+      - dotnet
+      - auto-instrumentation
+      - opentelemetry-instrumentation
+
+  - source: docs/configuration.md
+    target: dash0/opentelemetry/distributions/dotnet/configuration.md
+    title: Configuration
+    description: The environment variables that configure the .NET distribution, and the propagator default that differs from upstream.
+    tags:
+      - dotnet
+
+  - source: docs/kubernetes-injection.md
+    target: dash0/opentelemetry/distributions/dotnet/kubernetes-injection.md
+    title: Kubernetes Injection
+    description: How the Dash0 operator instruments .NET workloads with this distribution through the OpenTelemetry injector.
+    tags:
+      - dotnet
+      - kubernetes
+      - auto-instrumentation
+      - opentelemetry-instrumentation
+
+coverage:
+  include:
+    - "docs/*.md"
+
+nav:
+  target: dash0/opentelemetry/distributions/dotnet/nav.json
+  order: 69
+  id: opentelemetry-dotnet-distribution
+  parentPath: Dash0 Distributions
+  title: .NET

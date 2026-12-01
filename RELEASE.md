@@ -62,6 +62,46 @@ not consult `.upstream-ref`. Prefer the one-click flow.
 - **GitHub-hosted `ubuntu-22.04-arm` runners** — used for the arm64 build.
   Requires an org/repo plan that includes arm64 hosted runners.
 
+## Documentation sync
+
+The pages under [`docs/`](docs) are published to the Dash0 website under
+*Dash0 Distributions → .NET*. The
+[`sync-docs`](.github/workflows/sync-docs.yml) workflow transforms them with
+[`dash0hq/sync-docs-action`](https://github.com/dash0hq/sync-docs-action)
+according to
+[`transformations.yaml`](.github/workflows/sync-docs/transformations.yaml)
+and opens a pull request on the website repository.
+
+- **After every release** — `release.yml` calls it once the `release` job has
+  published the GitHub Release. A sync failure leaves the release itself
+  intact. Draft releases (`-rc.` tags and manual runs with `draft`) run it in
+  dry-run mode, so the website only changes for public releases.
+- **On pull requests touching `docs/`** — it runs in dry-run mode, which needs
+  no credentials and checks that every `docs/*.md` file is listed in
+  `transformations.yaml`. Add new pages there, or the check fails.
+- **By hand** — to publish without cutting a release:
+
+  ```sh
+  gh workflow run sync-docs.yml --repo dash0hq/opentelemetry-dotnet-distribution \
+    -f dry-run=false
+  ```
+
+A real sync needs four values. The workflow checks them before it asks for a
+token and names any that are missing:
+
+| Name | Kind | Purpose |
+| --- | --- | --- |
+| `DOCS_SYNC_APP_CLIENT_ID` | Organization variable | Client ID of the Dash0 Docs Sync GitHub App. |
+| `DOCS_SYNC_APP_PRIVATE_KEY` | Organization secret | Private key of that app. The secret's repository list must include this repository. |
+| `SYNC_DOCUMENTATION_TARGET_REPOSITORY` | Repository secret | The website repository, as `owner/name`. The app must be installed on it. |
+| `SYNC_DOCUMENTATION_TARGET_DIRECTORY` | Repository secret | The directory in that repository the pages are written under. |
+
+Pages in `docs/` are written for users of the distribution, not maintainers:
+one sentence per line, links between pages written as the bare page name
+(`[configuration](configuration)`, which the sync rewrites to a website path),
+and nothing internal such as Linear links or build details. Build and release
+internals belong in this file.
+
 ## Workflow anatomy
 
 The build pipeline has four jobs (all defined in

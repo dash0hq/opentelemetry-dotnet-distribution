@@ -154,6 +154,11 @@ as in `composite_list: ${OTEL_PROPAGATORS}`. The default is used only when the
 file has no `propagator` section. See the fork's
 [file-based configuration docs](https://github.com/dash0hq/opentelemetry-dotnet-instrumentation/blob/dash0-main/docs/file-based-configuration.md#propagator-configuration).
 
+## Documentation
+
+User documentation lives in [`docs/`](docs) and is published to the Dash0
+website after every release; see [RELEASE.md](RELEASE.md#documentation-sync).
+
 ## Development
 
 Release automation and the CI patches applied to upstream at build time are

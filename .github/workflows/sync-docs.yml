@@ -1,0 +1,87 @@
+# SPDX-FileCopyrightText: Copyright 2026 Dash0 Inc.
+# SPDX-License-Identifier: Apache-2.0
+
+name: Synchronize docs to the Dash0 website
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Only verify transformations and coverage; do not open a pull request.
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      dry-run:
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - 'docs/**'
+      - '.github/workflows/sync-docs/**'
+      - '.github/workflows/sync-docs.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  sync-docs:
+    name: Sync docs to the Dash0 website
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Check the sync configuration
+        id: target
+        if: ${{ !(github.event_name == 'pull_request' || inputs.dry-run) }}
+        env:
+          CLIENT_ID: ${{ vars.DOCS_SYNC_APP_CLIENT_ID }}
+          PRIVATE_KEY_SET: ${{ secrets.DOCS_SYNC_APP_PRIVATE_KEY != '' }}
+          TARGET_REPOSITORY: ${{ secrets.SYNC_DOCUMENTATION_TARGET_REPOSITORY }}
+          TARGET_DIRECTORY: ${{ secrets.SYNC_DOCUMENTATION_TARGET_DIRECTORY }}
+        run: |
+          missing=()
+          [ -n "$CLIENT_ID" ] || missing+=("organization variable DOCS_SYNC_APP_CLIENT_ID")
+          [ "$PRIVATE_KEY_SET" = "true" ] || missing+=("organization secret DOCS_SYNC_APP_PRIVATE_KEY")
+          [ -n "$TARGET_REPOSITORY" ] || missing+=("repository secret SYNC_DOCUMENTATION_TARGET_REPOSITORY")
+          [ -n "$TARGET_DIRECTORY" ] || missing+=("repository secret SYNC_DOCUMENTATION_TARGET_DIRECTORY")
+          if [ "${#missing[@]}" -gt 0 ]; then
+            for name in "${missing[@]}"; do
+              echo "::error::The docs sync cannot run: the ${name} is not available to this repository. See RELEASE.md."
+            done
+            exit 1
+          fi
+          if [[ "$TARGET_REPOSITORY" != */* ]]; then
+            echo "::error::SYNC_DOCUMENTATION_TARGET_REPOSITORY must be owner/name, such as dash0hq/dash0-website."
+            exit 1
+          fi
+          echo "owner=${TARGET_REPOSITORY%%/*}" >> "$GITHUB_OUTPUT"
+          echo "name=${TARGET_REPOSITORY#*/}" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub App token for the documentation repository
+        id: app-token
+        if: ${{ !(github.event_name == 'pull_request' || inputs.dry-run) }}
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          client-id: ${{ vars.DOCS_SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DOCS_SYNC_APP_PRIVATE_KEY }}
+          owner: ${{ steps.target.outputs.owner }}
+          repositories: ${{ steps.target.outputs.name }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Sync docs to the Dash0 website
+        uses: dash0hq/sync-docs-action@cb2f785f544af62902145e9a07ca97d74af3769b # v0.7.0
+        with:
+          dry-run: ${{ github.event_name == 'pull_request' || inputs.dry-run }}
+          target-repository: ${{ secrets.SYNC_DOCUMENTATION_TARGET_REPOSITORY }}
+          target-directory: ${{ secrets.SYNC_DOCUMENTATION_TARGET_DIRECTORY }}
+          target-github-token: ${{ steps.app-token.outputs.token }}
+          pr-branch: sync/opentelemetry-dotnet-distribution-docs
+          pr-title: "docs: synchronize .NET distribution documentation"
+          pr-body: |
+            Synchronizes the OpenTelemetry .NET distribution documentation
+            from [dash0hq/opentelemetry-dotnet-distribution](https://github.com/dash0hq/opentelemetry-dotnet-distribution).
