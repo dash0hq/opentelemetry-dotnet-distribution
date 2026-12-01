@@ -40,7 +40,7 @@ build, and publish signed release tarballs.
   - **musl ≥ 1.2** — the `linux-musl-x64` and `linux-musl-arm64` archives.
     Built inside Alpine 3.20 (musl 1.2.5). Use these for Alpine-based
     .NET images.
-- **.NET** runtime **6.0 – 9.0**. The upstream instrumentation supports .NET
+- **.NET** runtime **6.0 – 10.0**. The upstream instrumentation supports .NET
   Framework as well, but this distribution ships Linux-only archives and
   does not include the Windows-only `netfx/` subtree.
 

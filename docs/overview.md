@@ -26,7 +26,8 @@ In Kubernetes, the Dash0 operator sets the same variables for you, see [Kubernet
 - **Broad library coverage.** All instrumentations that upstream ships are enabled, including ASP.NET Core, `HttpClient`, gRPC, Entity Framework Core, ADO.NET, StackExchange.Redis, MongoDB, Kafka, and RabbitMQ.
 - **.NET 6 and .NET 7 support.** The Dash0 fork restores support for .NET 6 and .NET 7, which upstream has dropped, including ASP.NET Core server spans on .NET 6.
 - **glibc and musl.** Separate archives cover glibc-based images (for example Debian and Ubuntu) and musl-based images (Alpine).
-- **Standard `OTEL_*` variables honored.** The distribution does not change the upstream configuration surface, so all variables from the upstream documentation work as documented.
+- **Standard `OTEL_*` variables honored.** All variables from the upstream documentation work as documented.
+  One default differs from upstream: the propagators are `tracecontext,baggage,xray` instead of `tracecontext,baggage`, see [Propagators](configuration.md#propagators).
 
 ## Intended use
 
