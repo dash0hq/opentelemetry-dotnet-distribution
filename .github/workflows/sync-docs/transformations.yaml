@@ -61,7 +61,7 @@ coverage:
 
 nav:
   target: dash0/opentelemetry/distributions/dotnet/nav.json
-  order: 69
+  order: 70
   id: opentelemetry-dotnet-distribution
   parentPath: Dash0 Distributions
   title: .NET
