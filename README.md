@@ -40,7 +40,7 @@ build, and publish signed release tarballs.
   - **musl ≥ 1.2** — the `linux-musl-x64` and `linux-musl-arm64` archives.
     Built inside Alpine 3.20 (musl 1.2.5). Use these for Alpine-based
     .NET images.
-- **.NET** runtime **6.0 – 9.0**. The upstream instrumentation supports .NET
+- **.NET** runtime **6.0 – 10.0**. The upstream instrumentation supports .NET
   Framework as well, but this distribution ships Linux-only archives and
   does not include the Windows-only `netfx/` subtree.
 
@@ -108,7 +108,7 @@ The most common ones:
 
 | Variable | Description |
 | --- | --- |
-| `OTEL_DOTNET_AUTO_HOME` | **Required.** Absolute path to the extracted tracer-home directory. Must be set before sourcing `instrument.sh`. |
+| `OTEL_DOTNET_AUTO_HOME` | Absolute path to the extracted tracer-home directory. When unset, `instrument.sh` uses `$HOME/.otel-dotnet-auto`. Recommended; set it before sourcing `instrument.sh`. |
 | `OTEL_SERVICE_NAME` | Sets `service.name` for the workload. The Dash0 operator sets this from workload metadata. |
 | `OTEL_RESOURCE_ATTRIBUTES` | Additional resource attributes as `key=value` pairs. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | OTLP collector endpoint. The Dash0 operator points this at the in-cluster collector. |
@@ -120,6 +120,7 @@ The most common ones:
 | `OTEL_DOTNET_AUTO_LOG_DIRECTORY` | Where the profiler writes its own diagnostic logs. |
 | `OTEL_PROPAGATORS` | Comma-separated propagators: `tracecontext`, `baggage`, `b3multi`, `b3`, `xray`. Default: `tracecontext,baggage,xray`. |
 | `OTEL_SDK_DISABLED` | Set to `true` to disable telemetry export while keeping the profiler loaded. |
+| `DASH0_DISABLE` | Set to `true` to turn the distribution off completely, before it loads anything. |
 
 Any other `OTEL_*` variable that upstream honors works here too. The
 propagator default differs from upstream's `tracecontext,baggage`, as described
