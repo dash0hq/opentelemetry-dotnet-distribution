@@ -5,11 +5,11 @@ Every variable in the upstream [configuration reference](https://opentelemetry.i
 Only the default of `OTEL_PROPAGATORS` differs from upstream, see [Propagators](#propagators).
 This page lists the variables that are needed most often.
 
-## Required
+## Installation directory
 
 | Variable | Description |
 | --- | --- |
-| `OTEL_DOTNET_AUTO_HOME` | Absolute path to the extracted distribution directory. Set it before you source `instrument.sh`. |
+| `OTEL_DOTNET_AUTO_HOME` | Absolute path to the extracted distribution directory. When it is not set, `instrument.sh` uses `$HOME/.otel-dotnet-auto`. We recommend setting it, before you source `instrument.sh`. |
 
 ## Service identity and resource attributes
 

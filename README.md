@@ -105,7 +105,7 @@ The most common ones:
 
 | Variable | Description |
 | --- | --- |
-| `OTEL_DOTNET_AUTO_HOME` | **Required.** Absolute path to the extracted tracer-home directory. Must be set before sourcing `instrument.sh`. |
+| `OTEL_DOTNET_AUTO_HOME` | Absolute path to the extracted tracer-home directory. When unset, `instrument.sh` uses `$HOME/.otel-dotnet-auto`. Recommended; set it before sourcing `instrument.sh`. |
 | `OTEL_SERVICE_NAME` | Sets `service.name` for the workload. The Dash0 operator sets this from workload metadata. |
 | `OTEL_RESOURCE_ATTRIBUTES` | Additional resource attributes as `key=value` pairs. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | OTLP collector endpoint. The Dash0 operator points this at the in-cluster collector. |
