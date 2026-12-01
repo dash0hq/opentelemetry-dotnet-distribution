@@ -115,7 +115,7 @@ The most common ones:
 | `OTEL_DOTNET_AUTO_METRICS_ENABLED_INSTRUMENTATIONS` | Same, for metrics. |
 | `OTEL_DOTNET_AUTO_LOGS_ENABLED_INSTRUMENTATIONS` | Same, for logs. |
 | `OTEL_DOTNET_AUTO_LOG_DIRECTORY` | Where the profiler writes its own diagnostic logs. |
-| `OTEL_SDK_DISABLED` | Set to `true` to disable telemetry export while keeping the profiler loaded. |
+| `DASH0_DISABLE` | Set to `true` to turn the distribution off completely, before it loads anything. |
 
 Any other `OTEL_*` variable that upstream honors works here too — this
 distribution does not fork or rewrite the configuration surface.
