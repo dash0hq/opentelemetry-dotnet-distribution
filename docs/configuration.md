@@ -11,6 +11,42 @@ This page lists the variables that are needed most often.
 | --- | --- |
 | `OTEL_DOTNET_AUTO_HOME` | Absolute path to the extracted distribution directory. When it is not set, `instrument.sh` uses `$HOME/.otel-dotnet-auto`. We recommend setting it, before you source `instrument.sh`. |
 
+## Dash0 environment variables
+
+| Variable | Effect |
+| --- | --- |
+| `DASH0_OTEL_COLLECTOR_BASE_URL` | Sets the OTLP endpoint, unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set. |
+| `DASH0_DISABLE` | Set to `true` to turn the distribution off completely. |
+| `DASH0_AUTOMATIC_SERVICE_NAME` | Set to `false` to stop the distribution from setting `service.version` from the application. |
+
+`DASH0_BOOTSTRAP_SPAN`, `DASH0_FLUSH_ON_SIGTERM_SIGINT`, `DASH0_DEBUG` and `DASH0_DEBUG_PRINT_SPANS` from the other Dash0 distributions are not supported.
+
+### `DASH0_OTEL_COLLECTOR_BASE_URL`
+
+Set it to the base URL of your collector or of the Dash0 ingress, such as `http://localhost:4318`.
+A trailing slash in the value is removed.
+
+It is a default, so `OTEL_EXPORTER_OTLP_ENDPOINT` on the workload overrides it.
+That lets you set one endpoint for a whole host and still send a single workload somewhere else.
+
+### `DASH0_DISABLE`
+
+Set `DASH0_DISABLE=true` to turn the distribution off before it loads anything, so the application runs without any instrumentation.
+Only the value `true` counts, in any case.
+
+`OTEL_SDK_DISABLED=true` is different: it stops the export of telemetry, but the instrumentation stays loaded.
+
+### `DASH0_AUTOMATIC_SERVICE_NAME`
+
+When neither `OTEL_SERVICE_NAME` nor `service.name` in `OTEL_RESOURCE_ATTRIBUTES` is set, the distribution sets `service.name` to the name of the application's entry assembly.
+It also sets `service.version` to the assembly's informational version, without the `+<commit>` suffix that the .NET SDK adds.
+It never replaces a `service.name` or `service.version` you set.
+
+With `DASH0_AUTOMATIC_SERVICE_NAME=false`, the distribution does not set either attribute.
+`service.name` still falls back to the entry assembly name, because upstream does that on its own, but `service.version` is not set.
+
+With a configuration file (`OTEL_CONFIG_FILE`), this only happens when the file lists the `dash0_service_name` detector under `resource.detection/development.detectors`.
+
 ## Service identity and resource attributes
 
 | Variable | Description |
@@ -69,6 +105,7 @@ The names of the instrumentations are listed in the upstream [instrumentation re
 
 | Variable | Description |
 | --- | --- |
+| `DASH0_DISABLE` | Set to `true` to turn the distribution off completely, see [`DASH0_DISABLE`](#dash0_disable). |
 | `OTEL_SDK_DISABLED` | Set to `true` to turn off the export of telemetry while the profiler stays loaded. |
 | `OTEL_DOTNET_AUTO_LOG_DIRECTORY` | Directory for the diagnostic logs of the distribution itself. |
 | `OTEL_LOG_LEVEL` | Level of the diagnostic logs: `none`, `error`, `warn`, `info` (default), or `debug`. |
