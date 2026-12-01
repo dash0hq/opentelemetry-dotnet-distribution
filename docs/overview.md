@@ -28,6 +28,7 @@ In Kubernetes, the Dash0 operator sets the same variables for you, see [Kubernet
 - **glibc and musl.** Separate archives cover glibc-based images (for example Debian and Ubuntu) and musl-based images (Alpine).
 - **Standard `OTEL_*` variables honored.** All variables from the upstream documentation work as documented.
   One default differs from upstream: the propagators are `tracecontext,baggage,xray` instead of `tracecontext,baggage`, see [Propagators](configuration.md#propagators).
+- **Configuration file.** The instrumentation can be configured with a YAML file named by `OTEL_CONFIG_FILE`, or from `/etc/opentelemetry/dotnet/otel-config.yaml` when that file exists, see [Configuration file](configuration.md#configuration-file).
 
 ## Intended use
 

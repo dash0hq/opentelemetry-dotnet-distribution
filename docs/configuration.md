@@ -1,6 +1,6 @@
 # Configuration
 
-The distribution is configured with environment variables only.
+The distribution is configured with environment variables, or with a [configuration file](#configuration-file).
 Every variable in the upstream [configuration reference](https://opentelemetry.io/docs/zero-code/dotnet/configuration/) works as documented there.
 Only the default of `OTEL_PROPAGATORS` differs from upstream, see [Propagators](#propagators).
 This page lists the variables that are needed most often.
@@ -109,3 +109,22 @@ The names of the instrumentations are listed in the upstream [instrumentation re
 | `OTEL_LOG_LEVEL` | Level of the diagnostic logs: `none`, `error`, `warn`, `info` (default), or `debug`. |
 
 To remove the instrumentation completely, start the application without the variables that `instrument.sh` sets.
+
+## Configuration file
+
+Instead of environment variables, the instrumentation can be configured with an OpenTelemetry declarative configuration file in YAML.
+The distribution picks the file as follows:
+
+1. The file that `OTEL_CONFIG_FILE` names, when the variable is set and not empty.
+   If that file does not exist, no telemetry is exported, and the error is written only to the instrumentation log.
+2. Otherwise, `/etc/opentelemetry/dotnet/otel-config.yaml`, when it exists.
+3. Otherwise, no file is used, and the environment variables configure the instrumentation.
+
+`OTEL_EXPERIMENTAL_FILE_BASED_CONFIGURATION_ENABLED` overrides this choice when it is set: `true` always uses a file, and any other value, such as `false`, never does.
+
+A file replaces most `OTEL_*` variables.
+A few, such as `OTEL_DOTNET_AUTO_HOME` and the attribute limits, are still read from the environment.
+The [file-based configuration reference](https://github.com/dash0hq/opentelemetry-dotnet-instrumentation/blob/dash0-main/docs/file-based-configuration.md) lists them and describes the file format.
+
+`DASH0_DISABLE` applies with a file too.
+`DASH0_OTEL_COLLECTOR_BASE_URL` applies only if the file refers to `${OTEL_EXPORTER_OTLP_ENDPOINT}`.
