@@ -105,9 +105,7 @@ The names of the instrumentations are listed in the upstream [instrumentation re
 
 | Variable | Description |
 | --- | --- |
-| `DASH0_DISABLE` | Set to `true` to turn the distribution off completely, see [`DASH0_DISABLE`](#dash0_disable). |
-| `OTEL_SDK_DISABLED` | Set to `true` to turn off the export of telemetry while the profiler stays loaded. |
-| `OTEL_DOTNET_AUTO_LOG_DIRECTORY` | Directory for the diagnostic logs of the distribution itself. |
+| `DASH0_DISABLE` | Set to `true` to turn the distribution off completely, see [`DASH0_DISABLE`](#dash0_disable). || `OTEL_DOTNET_AUTO_LOG_DIRECTORY` | Directory for the diagnostic logs of the distribution itself. |
 | `OTEL_LOG_LEVEL` | Level of the diagnostic logs: `none`, `error`, `warn`, `info` (default), or `debug`. |
 
 To remove the instrumentation completely, start the application without the variables that `instrument.sh` sets.
