@@ -44,6 +44,13 @@ files:
     tags:
       - dotnet
 
+  - source: docs/resource-detection.md
+    target: dash0/opentelemetry/distributions/dotnet/resource-detection.md
+    title: Resource Detection
+    description: The resource attributes the .NET distribution reports, how the service name is chosen, and which detectors to list in a configuration file.
+    tags:
+      - dotnet
+
   - source: docs/kubernetes-injection.md
     target: dash0/opentelemetry/distributions/dotnet/kubernetes-injection.md
     title: Kubernetes Injection
