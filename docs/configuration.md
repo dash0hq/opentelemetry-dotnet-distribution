@@ -38,14 +38,8 @@ Only the value `true` counts, in any case.
 
 ### `DASH0_AUTOMATIC_SERVICE_NAME`
 
-When neither `OTEL_SERVICE_NAME` nor `service.name` in `OTEL_RESOURCE_ATTRIBUTES` is set, the distribution sets `service.name` to the name of the application's entry assembly.
-It also sets `service.version` to the assembly's informational version, without the `+<commit>` suffix that the .NET SDK adds.
-It never replaces a `service.name` or `service.version` you set.
-
-With `DASH0_AUTOMATIC_SERVICE_NAME=false`, the distribution does not set either attribute.
-`service.name` still falls back to the entry assembly name, because upstream does that on its own, but `service.version` is not set.
-
-With a configuration file (`OTEL_CONFIG_FILE`), this only happens when the file lists the `dash0_service_name` detector under `resource.detection/development.detectors`.
+When no service name is set, the distribution sets `service.name` and `service.version` from the application's entry assembly.
+[How the service name is chosen](resource-detection.md#how-the-service-name-is-chosen) describes the order, and what `DASH0_AUTOMATIC_SERVICE_NAME=false` turns off.
 
 ## Service identity and resource attributes
 
@@ -54,7 +48,8 @@ With a configuration file (`OTEL_CONFIG_FILE`), this only happens when the file 
 | `OTEL_SERVICE_NAME` | Sets the `service.name` resource attribute. The Dash0 operator sets it from the workload metadata. |
 | `OTEL_RESOURCE_ATTRIBUTES` | Additional resource attributes as comma-separated `key=value` pairs. |
 
-The distribution also adds the default upstream resource attributes, for example for the process, the host, and the OpenTelemetry SDK, and the `telemetry.distro.name` and `telemetry.distro.version` attributes.
+The distribution also adds the attributes of the upstream resource detectors, for example for the process, the host, and the OpenTelemetry SDK, and the `telemetry.distro.name` and `telemetry.distro.version` attributes.
+[Resource detection](resource-detection.md) lists them, with and without a configuration file.
 
 ## Export
 
