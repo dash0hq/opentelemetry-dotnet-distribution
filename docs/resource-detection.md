@@ -65,9 +65,9 @@ resource:
   attributes_list: ${OTEL_RESOURCE_ATTRIBUTES:-}
 ```
 
-The SDK ignores `OTEL_SERVICE_NAME` under a configuration file.
-`dash0_service_name` reads it, and without it falls back to the entry assembly name and version, as described under [How the service name is chosen](#how-the-service-name-is-chosen).
-A file without `dash0_service_name` stops reading `OTEL_SERVICE_NAME`.
+Under a configuration file, only `dash0_service_name` reads `OTEL_SERVICE_NAME`. The SDK doesn't.
+If `OTEL_SERVICE_NAME` isn't set, the detector falls back to the entry assembly name and version, as described under [How the service name is chosen](#how-the-service-name-is-chosen).
+Leave `dash0_service_name` out of the file and `OTEL_SERVICE_NAME` is ignored.
 
 The Dash0 Node.js, Python and Ruby distributions also have `dash0_distribution` and `dash0_kubernetes` detectors.
 The .NET distribution has neither.
