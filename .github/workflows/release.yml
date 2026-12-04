@@ -112,6 +112,16 @@ jobs:
         with:
           name: release-linux-musl-arm64
 
+      - name: Checkout instrumentation repo
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: ${{ env.UPSTREAM_REPO }}
+          token: ${{ secrets.REPOSITORY_FULL_ACCESS_GITHUB_TOKEN }}
+          path: instrumentation
+          fetch-depth: 0 # upstream-base.sh needs history, not file contents
+          filter: blob:none
+          persist-credentials: false
+
       - name: Resolve OTel SDK/instrumentation versions for release notes
         id: otel-versions
         env:
@@ -128,14 +138,10 @@ jobs:
           fi
           echo "sdk_version=${sdk_version}" >> "$GITHUB_OUTPUT"
 
-          # CHANGELOG.md's first versioned heading below "## [Unreleased]" is
-          # the last official opentelemetry-dotnet-instrumentation release
-          # this build sits on top of. Best-effort: if the format ever
-          # changes, just omit this line from the notes rather than fail the
-          # release over it.
-          base_release=$(gh api "repos/${UPSTREAM_REPO}/contents/CHANGELOG.md?ref=${SHA}" --jq '.content' \
-            | base64 -d \
-            | grep -m1 -oP '(?<=^## \[)v[0-9]+\.[0-9]+\.[0-9]+(?=\])' || true)
+          # The upstream release this build is based on, plus any commits after it
+          # (e.g. a hotfix), as CHANGELOG.md states it. Best-effort: if it can't be
+          # worked out, omit it from the notes rather than fail the release.
+          base_release=$(scripts/upstream-base.sh instrumentation "${SHA}" || true)
           echo "base_release=${base_release}" >> "$GITHUB_OUTPUT"
 
       - name: Write release notes
@@ -143,18 +149,27 @@ jobs:
           SHA: ${{ needs.resolve-upstream.outputs.sha }}
           OTEL_SDK_VERSION: ${{ steps.otel-versions.outputs.sdk_version }}
           OTEL_BASE_RELEASE: ${{ steps.otel-versions.outputs.base_release }}
+          RELEASE_TAG: ${{ needs.resolve-upstream.outputs.release_tag }}
         run: |
           set -euo pipefail
+          # This version's CHANGELOG.md section, written by prepare-release, minus its
+          # "Upstream base" line (the "Based on" line below says the same). Manual
+          # workflow_dispatch releases have no section, and their notes go without it.
+          changes=$(awk -v h="## ${RELEASE_TAG#v} - " 'index($0, h) == 1 { found = 1; next } found && /^## / { exit } found && !/^Upstream base: /' CHANGELOG.md)
+          changes_block=""
+          if [ -n "$(printf '%s' "${changes}" | tr -d '[:space:]')" ]; then
+            changes_block=$'## Changes\n'"${changes}"$'\n\n'
+          fi
           otel_line="Targets [OpenTelemetry SDK/API \`${OTEL_SDK_VERSION}\`](https://github.com/open-telemetry/opentelemetry-dotnet/releases/tag/core-${OTEL_SDK_VERSION})."
           if [ -n "${OTEL_BASE_RELEASE}" ]; then
-            otel_line="${otel_line} Based on [opentelemetry-dotnet-instrumentation \`${OTEL_BASE_RELEASE}\`](https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation/releases/tag/${OTEL_BASE_RELEASE})."
+            otel_line="${otel_line} Based on opentelemetry-dotnet-instrumentation ${OTEL_BASE_RELEASE}."
           fi
           cat > release-notes.md <<EOF
           Dash0 build of [\`${{ env.UPSTREAM_REPO }}\`](https://github.com/${{ env.UPSTREAM_REPO }}/commit/${SHA}) at commit \`${SHA}\`.
 
           ${otel_line}
 
-          ## Assets
+          ${changes_block}## Assets
 
           - \`dash0-opentelemetry-dotnet-instrumentation-linux-x64.tar.gz\` — Linux x86_64, glibc ≥ 2.23 (native code built on Ubuntu 16.04).
           - \`dash0-opentelemetry-dotnet-instrumentation-linux-arm64.tar.gz\` — Linux aarch64, glibc ≥ 2.23 (native code built on Ubuntu 16.04 arm64).
@@ -191,6 +206,25 @@ jobs:
             dash0-opentelemetry-dotnet-instrumentation-linux-arm64.tar.gz \
             dash0-opentelemetry-dotnet-instrumentation-linux-musl-x64.tar.gz \
             dash0-opentelemetry-dotnet-instrumentation-linux-musl-arm64.tar.gz
+
+      # The instrumentation repo's .chloggen entries are now in CHANGELOG.md, so ask it to
+      # open a PR deleting them. Only for published releases whose CHANGELOG.md section
+      # prepare-release wrote: drafts aren't published yet, and releases from a hand-pushed
+      # tag or workflow_dispatch never compiled the entries, so those must stay.
+      - name: Clear released changelog entries in the instrumentation repo
+        if: needs.resolve-upstream.outputs.draft == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.REPOSITORY_FULL_ACCESS_GITHUB_TOKEN }}
+          SHA: ${{ needs.resolve-upstream.outputs.sha }}
+          RELEASE_TAG: ${{ needs.resolve-upstream.outputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if ! grep -q "^## ${RELEASE_TAG#v} - " CHANGELOG.md; then
+            echo "CHANGELOG.md has no ${RELEASE_TAG#v} section (not a prepare-release release); keeping the entries."
+            exit 0
+          fi
+          gh workflow run dash0-clear-changelog.yml --repo "${UPSTREAM_REPO}" --ref dash0-main \
+            -f commit="${SHA}" -f version="${RELEASE_TAG}"
 
   sync-docs:
     name: Sync docs to the Dash0 website

@@ -18,11 +18,13 @@ The maintainer flow mirrors the pattern used by
    | `upstream_ref` | Branch, tag, or SHA of `opentelemetry-dotnet-instrumentation` to pin. | `dash0-main` |
 
    This resolves `upstream_ref` to a concrete upstream commit SHA, writes it
-   to `.upstream-ref`, and opens a PR with a commit titled
-   `chore: prepare release v<version>`.
+   to `.upstream-ref`, compiles the pending changelog entries into a new
+   `CHANGELOG.md` section (see [.chloggen/README.md](.chloggen/README.md)),
+   and opens a PR with a commit titled `chore: prepare release v<version>`.
 
-2. **Review** — Review the PR (it only touches `.upstream-ref`) and merge it
-   into `main`.
+2. **Review** — Review the PR (it touches `.upstream-ref`, `CHANGELOG.md` and
+   `.chloggen/`) and merge it into `main`. Fix the wording of the new
+   `CHANGELOG.md` section in the PR if needed; it becomes the release notes.
 
 3. **Automatic tag** — On push to `main`, the
    [`create-tag-for-release`](.github/workflows/create-tag-for-release.yml)
@@ -33,8 +35,9 @@ The maintainer flow mirrors the pattern used by
 4. **Automatic build and publish** — The tag push triggers the
    [`release`](.github/workflows/release.yml) workflow. It reads
    `.upstream-ref`, builds the linux-x64 and linux-arm64 tracer-home archives,
-   and publishes them as a GitHub Release. Pre-release tags (containing `-rc.`)
-   land as drafts; stable tags publish immediately.
+   and publishes them as a GitHub Release, with the version's `CHANGELOG.md`
+   section in the notes. Pre-release tags (containing `-rc.`) land as drafts;
+   stable tags publish immediately.
 
 CLI equivalent for step 1:
 

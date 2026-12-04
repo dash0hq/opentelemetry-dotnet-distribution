@@ -1,0 +1,52 @@
+# Requires a .chloggen entry on PRs with user-visible changes, as the other Dash0 distributions do.
+# Separate from pr-validation.yml so that adding the "Skip Changelog" label or editing the PR title
+# reruns only this check, not the build and E2E suite.
+name: changelog
+
+on:
+  pull_request:
+    branches: [ main ]
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changelog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a changelog entry
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          SKIP_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'Skip Changelog') }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          skip_re='^(chore|docs)(\([^)]*\))?:'
+          if [[ "$PR_TITLE" =~ $skip_re ]] || [[ "$SKIP_LABEL" == "true" ]]; then
+            echo "Skipping changelog requirement (chore/docs PR or 'Skip Changelog' label)."
+            exit 0
+          fi
+          entries=$(git diff --name-only "origin/$BASE_REF"...HEAD -- '.chloggen/*.yaml' | grep -v 'TEMPLATE.yaml' || true)
+          if [ -z "$entries" ]; then
+            echo "::error::No .chloggen entry found for this PR."
+            echo "::error::Add one with 'make chlog-new', or start the PR title with 'chore:' or 'docs:',"
+            echo "::error::or add the 'Skip Changelog' label."
+            exit 1
+          fi
+          echo "Found: $entries"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false # no go.sum in this repo
+      - name: Validate changelog entries
+        run: make chlog-validate

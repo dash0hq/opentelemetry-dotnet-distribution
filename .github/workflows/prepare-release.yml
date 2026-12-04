@@ -63,6 +63,30 @@ jobs:
             exit 1
           fi
 
+      - name: Checkout instrumentation repo
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          repository: dash0hq/opentelemetry-dotnet-instrumentation
+          token: ${{ secrets.REPOSITORY_FULL_ACCESS_GITHUB_TOKEN }}
+          path: instrumentation
+          fetch-depth: 0 # the changelog compares the old and new pinned commits
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false # no go.sum in this repo
+
+      - name: Update CHANGELOG.md
+        env:
+          VERSION: ${{ steps.inputs.outputs.version }}
+          SHA: ${{ steps.upstream.outputs.sha }}
+        run: |
+          set -euo pipefail
+          # .upstream-ref still holds the previous release's commit here.
+          old_sha=$(tr -d ' \t\r\n' < .upstream-ref)
+          scripts/prepare-changelog.sh "${VERSION}" "${old_sha}" "${SHA}" instrumentation
+
       - name: Update .upstream-ref
         env:
           SHA: ${{ steps.upstream.outputs.sha }}
@@ -83,11 +107,12 @@ jobs:
           git config user.name "dash0-releasebot"
           git config user.email "dash0-releasebot@users.noreply.github.com"
           git checkout -b "${BRANCH}"
-          git add .upstream-ref
-          if git diff --cached --quiet; then
+          if git diff --quiet -- .upstream-ref; then
             echo "::error::.upstream-ref did not change; refusing to open an empty release PR"
             exit 1
           fi
+          git add .upstream-ref CHANGELOG.md
+          git add -A .chloggen # chloggen deleted the compiled entries
           git commit -m "chore: prepare release ${TAG}"$'\n\n'"Pins upstream to ${UPSTREAM_REF} @ ${SHA}."
           git push --set-upstream origin "${BRANCH}"
 
