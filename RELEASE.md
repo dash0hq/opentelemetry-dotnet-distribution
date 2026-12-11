@@ -73,7 +73,9 @@ The build pipeline has four jobs (all defined in
    for `linux-x64` inside an Ubuntu 16.04 (amd64) container so it links
    against glibc 2.23. Publishes the `.so` as a workflow artifact.
 3. **`build-native-arm64`** — Same idea, on `ubuntu-22.04-arm` inside an
-   `arm64v8/ubuntu:16.04` container. Publishes the aarch64 `.so` as a
+   `arm64v8/ubuntu:18.04` container (LLVM's aarch64 clang 12, needed for
+   C++20, does not run on 16.04). A check fails the job if the library
+   needs a glibc symbol newer than 2.23. Publishes the aarch64 `.so` as a
    workflow artifact.
 4. **`build-x64`** — On `ubuntu-22.04`, runs the upstream Nuke `BuildTracer`
    target to produce the managed tracer-home, swaps in the glibc-2.23
@@ -131,13 +133,12 @@ listed issues is fixed upstream, the corresponding patch can be dropped from
   pins is an amd64 manifest; on an arm64 host `docker build` cannot resolve
   it. Patch rewrites the base to `FROM arm64v8/ubuntu:16.04`, which docker
   pulls natively on `ubuntu-22.04-arm`.
-- **Replace clang install** — upstream installs clang-5.0 from
-  `apt.llvm.org/xenial`, which has no arm64 packages, and Ubuntu 16.04
-  xenial arm64's own apt archive only ships clang ≤ 3.9 (insufficient for
-  the tracer's `-std=c++17`). The workflow replaces that RUN block with a
-  download of LLVM 8.0.1's prebuilt `aarch64-linux-gnu` tarball (which
-  LLVM builds on Ubuntu 16.04, so it runs against glibc 2.23) and symlinks
-  `clang` and `clang++` into `/usr/bin`.
+- **Replace clang install** — `apt.llvm.org` has no arm64 packages for old
+  Ubuntu releases, so `docker/ubuntu1804-arm64.dockerfile` downloads LLVM
+  12.0.0's prebuilt `aarch64-linux-gnu` tarball (the tracer needs
+  `-std=c++20`) and symlinks `clang` and `clang++` into `/usr/bin`. That
+  binary needs glibc 2.27 to run, which is why the arm64 image is Ubuntu
+  18.04; the library it builds still needs only glibc 2.23.
 
 ### `docker/alpine.dockerfile` (musl builds)
 

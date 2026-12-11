@@ -1,7 +1,7 @@
 name: build-native
 
 # Reusable workflow: builds one arch/libc track's native profiler library in
-# its container (Ubuntu 16.04 for glibc, Alpine for musl) and uploads it as
+# its container (Ubuntu 16.04 for glibc x64, Ubuntu 18.04 for glibc arm64, Alpine for musl) and uploads it as
 # an artifact. Called once per track from build-and-e2e.yml, as four
 # separately-named jobs rather than a matrix -- see assemble-tracer-home.yml's
 # header for why a matrix doesn't work here.
@@ -73,6 +73,22 @@ jobs:
             dash0-native-build \
             /bin/sh -c 'export PATH="$PATH:/usr/share/dotnet" && git config --global --add safe.directory /project && ./build.sh BuildNativeWorkflow'
           git checkout -- global.json 2>/dev/null || true
+
+      - name: Check the glibc floor
+        # The glibc archives promise glibc >= 2.23 (README, docs). The arm64
+        # image is Ubuntu 18.04 because LLVM's aarch64 clang needs glibc
+        # 2.27 to run, but the library it builds only needs what its symbol
+        # versions say. Fail if any of them is newer than 2.23.
+        if: inputs.os_type == 'linux-glibc'
+        run: |
+          set -euo pipefail
+          so="bin/tracer-home/linux-${{ inputs.artifact_suffix }}/OpenTelemetry.AutoInstrumentation.Native.so"
+          newest=$(readelf -V "$so" | grep -oE 'GLIBC_2\.[0-9]+' | sort -t. -k2 -n -u | tail -1)
+          echo "Newest glibc symbol version required: ${newest}"
+          if [ "${newest#GLIBC_2.}" -gt 23 ]; then
+            echo "::error::${so} requires ${newest}, newer than the documented glibc 2.23 minimum"
+            exit 1
+          fi
 
       - name: Upload native artifact
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1

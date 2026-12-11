@@ -157,7 +157,7 @@ jobs:
           ## Assets
 
           - \`dash0-opentelemetry-dotnet-instrumentation-linux-x64.tar.gz\` — Linux x86_64, glibc ≥ 2.23 (native code built on Ubuntu 16.04).
-          - \`dash0-opentelemetry-dotnet-instrumentation-linux-arm64.tar.gz\` — Linux aarch64, glibc ≥ 2.23 (native code built on Ubuntu 16.04 arm64).
+          - \`dash0-opentelemetry-dotnet-instrumentation-linux-arm64.tar.gz\` — Linux aarch64, glibc ≥ 2.23 (native code built on Ubuntu 18.04 arm64).
           - \`dash0-opentelemetry-dotnet-instrumentation-linux-musl-x64.tar.gz\` — Linux x86_64 musl (built on Alpine 3.20). For Alpine-based .NET images.
           - \`dash0-opentelemetry-dotnet-instrumentation-linux-musl-arm64.tar.gz\` — Linux aarch64 musl (built on Alpine 3.20). For Alpine-based .NET images.
 
