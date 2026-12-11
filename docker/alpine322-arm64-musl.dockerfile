@@ -3,7 +3,7 @@
 # Alpine (musl) arm64 build container for the native tracer library
 # (OpenTelemetry.AutoInstrumentation.Native.so).
 #
-# musl counterpart of ubuntu1604-arm64.dockerfile -- see that file's header
+# musl counterpart of ubuntu1804-arm64.dockerfile -- see that file's header
 # for the overall rationale (from-scratch, versioned build container built
 # from the upstream commit under test as Docker build context). Unlike the
 # glibc variants there's no "oldest glibc we must still support" constraint
