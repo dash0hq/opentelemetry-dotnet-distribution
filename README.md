@@ -95,6 +95,9 @@ the distribution:
 - propagates trace context with `tracecontext,baggage,xray` unless
   `OTEL_PROPAGATORS` is set, so traces stay connected through AWS load
   balancers (see [Propagators](#propagators));
+- records every span with the `always_on` sampler unless
+  `OTEL_TRACES_SAMPLER` is set, also when the caller's `traceparent` is not
+  sampled (see [Sampler](#sampler));
 - adds resource attributes: upstream's defaults (process, host, SDK, plus
   any `OTEL_SERVICE_NAME` / `OTEL_RESOURCE_ATTRIBUTES`), and the
   distribution identity (`telemetry.distro.name = dash0-dotnet`,
@@ -119,12 +122,13 @@ The most common ones:
 | `OTEL_DOTNET_AUTO_LOGS_ENABLED_INSTRUMENTATIONS` | Same, for logs. |
 | `OTEL_DOTNET_AUTO_LOG_DIRECTORY` | Where the profiler writes its own diagnostic logs. |
 | `OTEL_PROPAGATORS` | Comma-separated propagators: `tracecontext`, `baggage`, `b3multi`, `b3`, `xray`. Default: `tracecontext,baggage,xray`. |
+| `OTEL_TRACES_SAMPLER` | Trace sampler. Default: `always_on`. Set `parentbased_always_on` to follow the caller's sampling decision. |
 | `OTEL_SDK_DISABLED` | Set to `true` to disable telemetry export while keeping the profiler loaded. |
 | `DASH0_DISABLE` | Set to `true` to turn the distribution off completely, before it loads anything. |
 
 Any other `OTEL_*` variable that upstream honors works here too. The
-propagator default differs from upstream's `tracecontext,baggage`, as described
-below.
+propagator default differs from upstream's `tracecontext,baggage`, and the
+sampler default from upstream's `parentbased_always_on`, as described below.
 
 ### Propagators
 
@@ -154,6 +158,25 @@ section instead, and `OTEL_PROPAGATORS` applies only if the file references it,
 as in `composite_list: ${OTEL_PROPAGATORS}`. The default is used only when the
 file has no `propagator` section. See the fork's
 [file-based configuration docs](https://github.com/dash0hq/opentelemetry-dotnet-instrumentation/blob/dash0-main/docs/file-based-configuration.md#propagator-configuration).
+
+### Sampler
+
+> [!WARNING]
+> **Behavior change:** the default sampler changes from
+> `parentbased_always_on` to `always_on`. Services behind a caller that samples,
+> such as a load balancer, an API gateway or a client SDK that keeps 10% of
+> traces, now record spans for every request, which can increase span volume.
+> Set `OTEL_TRACES_SAMPLER=parentbased_always_on` to restore the old behavior.
+
+With `always_on`, each process records its own spans, also when the incoming
+`traceparent` has the sampled flag off. A sampler you set through
+`OTEL_TRACES_SAMPLER` replaces the default.
+
+With a configuration file (`OTEL_CONFIG_FILE`), the sampler comes from
+`tracer_provider.sampler`, and `always_on` applies only when the file declares
+no sampler. Declare a `parent_based` sampler there to follow the caller's
+decision. See the fork's
+[file-based configuration docs](https://github.com/dash0hq/opentelemetry-dotnet-instrumentation/blob/dash0-main/docs/file-based-configuration.md#sampler-configuration).
 
 ## Development
 
