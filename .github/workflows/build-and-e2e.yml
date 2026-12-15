@@ -164,12 +164,12 @@ jobs:
       artifact_suffix: musl-x64
 
   build-native-arm64:
-    name: Build native arm64 (ubuntu 16.04 container)
+    name: Build native arm64 (ubuntu 18.04 container)
     uses: ./.github/workflows/build-native.yml
     with:
       upstream_sha: ${{ inputs.upstream_sha }}
       runner: ubuntu-22.04-arm
-      dockerfile: docker/ubuntu1604-arm64.dockerfile
+      dockerfile: docker/ubuntu1804-arm64.dockerfile
       os_type: linux-glibc
       artifact_suffix: arm64
     secrets: inherit

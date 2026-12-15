@@ -5,10 +5,10 @@
 #
 # This is the arm64 counterpart of build-tracer-home-linux-x64.sh, mirroring
 # build-and-e2e.yml's build-native-arm64 + build-arm64 jobs (arm64-specific
-# versioned Dockerfile: arm64v8 base image, aarch64 LLVM 8 tarball instead
+# versioned Dockerfile: Ubuntu 18.04 arm64v8 base image, aarch64 LLVM 12 tarball instead
 # of x64's x86_64 one, aarch64 cmake tarball). Prefer this one over the x64
 # script when developing on Apple Silicon: it runs natively instead of under
-# QEMU emulation, which has proven unreliable for the Ubuntu 16.04 image
+# QEMU emulation, which has proven unreliable for the old Ubuntu images
 # (observed: dpkg-deb segfaulting mid-unpack under qemu-user).
 #
 # Usage:
@@ -40,10 +40,10 @@ echo "Building tracer-home from $(git rev-parse --abbrev-ref HEAD) @ $(git rev-p
 # explanation.
 git fetch --tags --quiet https://github.com/open-telemetry/opentelemetry-dotnet-instrumentation.git
 
-echo "--- Building native library in Ubuntu 16.04 container (linux/arm64, native) ---"
+echo "--- Building native library in Ubuntu 18.04 container (linux/arm64, native) ---"
 # Build from our own versioned Dockerfile, not upstream's docker/ubuntu1604.dockerfile
-# -- see docker/ubuntu1604-arm64.dockerfile's header for why.
-docker build --platform linux/arm64 -t dash0-native-build-arm64 -f "${distribution_dir}/docker/ubuntu1604-arm64.dockerfile" .
+# -- see docker/ubuntu1804-arm64.dockerfile's header for why.
+docker build --platform linux/arm64 -t dash0-native-build-arm64 -f "${distribution_dir}/docker/ubuntu1804-arm64.dockerfile" .
 # The native CMake build dir is shared (and hardcoded) across all platforms'
 # CompileNativeSrc* Nuke targets (see Build.Steps.{MacOS,Linux}.cs). If a
 # previous run left a CMakeCache.txt here generated from the host's own
@@ -83,7 +83,7 @@ echo "--- Building managed tracer-home (requires .NET SDKs 6/7/8/9 installed) --
 rm -rf src/OpenTelemetry.AutoInstrumentation.Native/build
 ./build.sh BuildTracer
 
-echo "--- Swapping in Ubuntu-16.04-built native library ---"
+echo "--- Swapping in Ubuntu-18.04-built native library ---"
 if [ -f "${native_so}" ]; then
   rm "${native_so}"
 fi

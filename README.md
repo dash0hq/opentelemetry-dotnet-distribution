@@ -36,7 +36,8 @@ build, and publish signed release tarballs.
 - **Linux** on **x86_64** or **aarch64**. Pick the archive that matches the
   target container's libc:
   - **glibc ≥ 2.23** — the `linux-x64` and `linux-arm64` archives. Native
-    code is built inside Ubuntu 16.04 containers.
+    code is built inside Ubuntu 16.04 (x64) and 18.04 (arm64) containers;
+    CI checks that the arm64 library still needs only glibc 2.23.
   - **musl ≥ 1.2** — the `linux-musl-x64` and `linux-musl-arm64` archives.
     Built inside Alpine 3.20 (musl 1.2.5). Use these for Alpine-based
     .NET images.

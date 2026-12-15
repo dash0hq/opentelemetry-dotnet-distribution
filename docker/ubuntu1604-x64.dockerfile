@@ -20,8 +20,8 @@
 # Built with the upstream commit under test as Docker build context (for
 # the ./scripts/dotnet-install.sh COPY below) but this file, not upstream's,
 # via `docker build -f <this file> <upstream-checkout-dir>`. See
-# ubuntu1604-arm64.dockerfile for the arm64 counterpart (base image and
-# LLVM/cmake tarball architectures differ; everything else is identical).
+# ubuntu1804-arm64.dockerfile for the arm64 counterpart (Ubuntu 18.04 base
+# image and aarch64 LLVM/cmake tarballs; everything else is identical).
 #
 # Maintenance note: upstream's own ubuntu1604.dockerfile changes roughly
 # monthly (.NET SDK bumps, toolchain fixes for this same image) -- none of
@@ -58,11 +58,12 @@ RUN echo 'deb [trusted=yes] https://ppa.launchpadcontent.net/ubuntu-toolchain-r/
 # repo, which has repeatedly failed to connect from GitHub-Actions IP
 # ranges (both the GPG key fetch and the .deb downloads themselves) --
 # runner-egress flakiness against that specific host, not a removed
-# package, but a recurring one. LLVM 8's clang binary requires
+# package, but a recurring one. LLVM 12 matches upstream (its native code
+# needs -std=c++20, which LLVM 8 rejected). The clang binary requires
 # GLIBCXX_3.4.22 (from GCC 5.3+ libstdc++), which Xenial's default
 # libstdc++ predates; installing after g++-9 above satisfies that.
 RUN mkdir -p /opt/llvm \
-    && curl -fsSL https://github.com/llvm/llvm-project/releases/download/llvmorg-8.0.1/clang+llvm-8.0.1-x86_64-linux-gnu-ubuntu-14.04.tar.xz \
+    && curl -fsSL https://github.com/llvm/llvm-project/releases/download/llvmorg-12.0.0/clang+llvm-12.0.0-x86_64-linux-gnu-ubuntu-16.04.tar.xz \
     | tar -xJ -C /opt/llvm --strip-components=1 \
     && ln -sf /opt/llvm/bin/clang /usr/bin/clang \
     && ln -sf /opt/llvm/bin/clang++ /usr/bin/clang++ \
