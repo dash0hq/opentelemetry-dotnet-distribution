@@ -1,0 +1,26 @@
+# Use this template to create a changelog entry (see README.md in this directory).
+# Create one with `make chlog-new`.
+
+# One of 'breaking', 'deprecation', 'new_component', 'enhancement', 'bug_fix'.
+change_type:
+
+# A single word describing the area of concern (e.g. propagators, resource,
+# config, exporter, runtime, distro).
+component:
+
+# A brief description of the change. Surround your text with quotes ("") if it
+# needs to start with a backtick (`).
+note:
+
+# One or more tracking issues or pull requests related to the change.
+issues: []
+
+# (Optional) One or more lines of additional information to render under the
+# primary note. Use |- for multiline entries.
+subtext:
+
+# If your change doesn't affect end users, start the pull request title with
+# "chore:" or "docs:", or add the "Skip Changelog" label, instead of adding an
+# entry.
+# Optional: the changelogs this entry goes into. Default: '[user]'
+change_logs: []

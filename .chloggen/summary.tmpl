@@ -1,0 +1,47 @@
+{{- /*
+  Entries copied from dash0hq/opentelemetry-dotnet-instrumentation have their
+  component prefixed with "fork:" (see scripts/prepare-changelog.sh). Their issue
+  numbers are PRs in that repo, so they link there, and the prefix is not shown.
+*/ -}}
+{{- define "entry" -}}
+{{- $fork := and (gt (len .Component) 5) (eq (slice .Component 0 5) "fork:") -}}
+{{- $repo := "dash0hq/opentelemetry-dotnet-distribution" -}}
+{{- $component := .Component -}}
+{{- if $fork }}{{ $repo = "dash0hq/opentelemetry-dotnet-instrumentation" }}{{ $component = slice .Component 5 }}{{ end -}}
+- `{{ $component }}`: {{ .Note }} ({{ range $i, $issue := .Issues }}{{ if $i }}, {{ end }}[{{ if $fork }}instrumentation{{ end }}#{{ $issue }}](https://github.com/{{ $repo }}/issues/{{ $issue }}){{ end }})
+{{- if .SubText }}
+
+{{ .SubText | indent 2 }}
+{{- end -}}
+{{- end }}
+## {{ .Version }}
+{{- if .BreakingChanges }}
+
+### Breaking changes
+{{ range .BreakingChanges }}
+{{ template "entry" . }}{{ end }}
+{{- end }}
+{{- if .Deprecations }}
+
+### Deprecations
+{{ range .Deprecations }}
+{{ template "entry" . }}{{ end }}
+{{- end }}
+{{- if .NewComponents }}
+
+### New components
+{{ range .NewComponents }}
+{{ template "entry" . }}{{ end }}
+{{- end }}
+{{- if .Enhancements }}
+
+### Enhancements
+{{ range .Enhancements }}
+{{ template "entry" . }}{{ end }}
+{{- end }}
+{{- if .BugFixes }}
+
+### Bug fixes
+{{ range .BugFixes }}
+{{ template "entry" . }}{{ end }}
+{{- end }}
