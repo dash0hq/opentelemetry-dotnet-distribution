@@ -2,7 +2,7 @@
 
 The distribution is configured with environment variables, or with a [configuration file](#configuration-file).
 Every variable in the upstream [configuration reference](https://opentelemetry.io/docs/zero-code/dotnet/configuration/) works as documented there.
-Only the default of `OTEL_PROPAGATORS` differs from upstream, see [Propagators](#propagators).
+Only the defaults of `OTEL_PROPAGATORS` and `OTEL_TRACES_SAMPLER` differ from upstream, see [Propagators](#propagators) and [Sampler](#sampler).
 This page lists the variables that are needed most often.
 
 ## Installation directory
@@ -82,6 +82,34 @@ The X-Ray context wins wherever `xray` is in the list, so reordering the list do
 Leaving `xray` out is the only way to make `traceparent` win.
 
 With a configuration file (`OTEL_CONFIG_FILE`), the propagators come from the file's `propagator` section, and the default applies only when the file has no `propagator` section.
+
+## Sampler
+
+| Variable | Description |
+| --- | --- |
+| `OTEL_TRACES_SAMPLER` | Sampler for traces: `always_on`, `always_off`, `traceidratio`, `parentbased_always_on`, `parentbased_always_off`, or `parentbased_traceidratio`. The default is `always_on`. Upstream's default is `parentbased_always_on`. |
+| `OTEL_TRACES_SAMPLER_ARG` | Sampling probability for `traceidratio` and `parentbased_traceidratio`, a number from 0 to 1, such as `0.25`. |
+
+With the default, the application records every span, also when the incoming `traceparent` header has the sampled flag off.
+So a caller that samples, such as a load balancer, an API gateway or a client SDK that keeps 10% of traces, does not decide which spans this application records.
+This can increase the number of spans for services behind such a caller.
+
+To follow the caller's sampling decision instead, as upstream does:
+
+```sh
+export OTEL_TRACES_SAMPLER=parentbased_always_on
+```
+
+With a configuration file (`OTEL_CONFIG_FILE`), the sampler comes from `tracer_provider.sampler`, and `always_on` applies only when the file declares no sampler.
+To follow the caller's sampling decision with a file, declare a `parent_based` sampler:
+
+```yaml
+tracer_provider:
+  sampler:
+    parent_based:
+      root:
+        always_on:
+```
 
 ## Instrumentations
 
