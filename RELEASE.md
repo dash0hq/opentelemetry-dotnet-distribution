@@ -131,7 +131,7 @@ listed issues is fixed upstream, the corresponding patch can be dropped from
 
 - **Base image switch** — the `FROM ubuntu:16.04@sha256:...` line upstream
   pins is an amd64 manifest; on an arm64 host `docker build` cannot resolve
-  it. Patch rewrites the base to `FROM arm64v8/ubuntu:16.04`, which docker
+  it. Patch rewrites the base to `FROM arm64v8/ubuntu:18.04`, which docker
   pulls natively on `ubuntu-22.04-arm`.
 - **Replace clang install** — `apt.llvm.org` has no arm64 packages for old
   Ubuntu releases, so `docker/ubuntu1804-arm64.dockerfile` downloads LLVM
