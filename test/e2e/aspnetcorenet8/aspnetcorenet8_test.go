@@ -30,6 +30,8 @@ import (
 // Dockerfile/Dockerfile.musl accept via their DASH0_DOTNET_VERSION build arg.
 var dotNetVersions = harness.Net8PlusDotNetVersions
 
+const userAgent = "dash0-e2e-aspnetcorenet8/1.0"
+
 func TestAspNetCoreHttpClientNet8(t *testing.T) {
 	ctx := context.Background()
 
@@ -45,13 +47,19 @@ func TestAspNetCoreHttpClientNet8(t *testing.T) {
 				BuildArgs:   map[string]string{"DASH0_DOTNET_VERSION": dotnetVersion},
 			})
 
-			status, body := harness.ContainerHTTPGet(t, ctx, container, "8080/tcp", "/call")
+			status, body := harness.ContainerHTTPGetWithHeaders(t, ctx, container, "8080/tcp", "/call",
+				map[string]string{"User-Agent": userAgent})
 			require.Equal(t, 200, status, "unexpected response from /call: %s", body)
 
 			traces := sink.WaitForTraces(t, 30*time.Second, func(tr *otelsink.Traces) bool { return tr.Len() >= 2 })
 
 			serverSpans := traces.WithKind(tracepb.Span_SPAN_KIND_SERVER)
 			assert.GreaterOrEqual(t, serverSpans.Len(), 2, "expected server spans for both /call and /downstream, got: %v", traces.Names())
+
+			callSpans := serverSpans.WithSpanAttributeValue("url.path", "/call")
+			assert.Equal(t, 1, callSpans.Len(), "expected one server span for /call, got: %v", serverSpans.Names())
+			assert.Equal(t, 1, callSpans.WithSpanAttributeValue("user_agent.original", userAgent).Len(),
+				"expected the /call server span to have user_agent.original=%q", userAgent)
 
 			clientSpans := traces.WithKind(tracepb.Span_SPAN_KIND_CLIENT)
 			assert.GreaterOrEqual(t, clientSpans.Len(), 1, "expected an HttpClient client span for the outbound call to /downstream, got: %v", traces.Names())
