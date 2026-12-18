@@ -172,14 +172,25 @@ func StartInstrumentedApp(t testing.TB, ctx context.Context, sink *otelsink.Sink
 // returns the response status code and body.
 func ContainerHTTPGet(t testing.TB, ctx context.Context, container testcontainers.Container, port, path string) (int, string) {
 	t.Helper()
+	return ContainerHTTPGetWithHeaders(t, ctx, container, port, path, nil)
+}
+
+// ContainerHTTPGetWithHeaders is ContainerHTTPGet with extra request headers.
+func ContainerHTTPGetWithHeaders(t testing.TB, ctx context.Context, container testcontainers.Container, port, path string, headers map[string]string) (int, string) {
+	t.Helper()
 	host, err := container.Host(ctx)
 	require.NoError(t, err)
 	mapped, err := container.MappedPort(ctx, port)
 	require.NoError(t, err)
 
 	url := fmt.Sprintf("http://%s:%s%s", host, mapped.Port(), path)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	require.NoError(t, err)
+	for k, v := range headers {
+		req.Header.Set(k, v)
+	}
 	client := &http.Client{Timeout: 30 * time.Second}
-	resp, err := client.Get(url)
+	resp, err := client.Do(req)
 	require.NoError(t, err)
 	defer resp.Body.Close()
 
